@@ -32,15 +32,17 @@ class Sensor_ implements providers.TemperatureSensor-v1:
     return sensor_.read
 
   close -> none:
-    if sensor_:
-      sensor_.close
+    try:
+      // Throws if the sensor doesn't respond anymore.
+      if sensor_: sensor_.close
+    finally:
       sensor_ = null
-    if device_:
-      device_.close
-      device_ = null
-    if i2c_:
-      i2c_.close
-      i2c_ = null
+      if device_:
+        device_.close
+        device_ = null
+      if i2c_:
+        i2c_.close
+        i2c_ = null
 
 /**
 Installs the STS3x sensor.
