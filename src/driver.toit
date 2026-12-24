@@ -71,11 +71,11 @@ class Driver:
   Set $periodic to have the chip automatically measure at the chosen $frequency.
   */
   configure --periodic/bool=false --frequency=FREQUENCY-10HZ --accuracy=ACCURACY-HIGH:
-    device_.write COMMAND-BREAK_
+    send_ COMMAND-BREAK_
 
     if periodic:
       command := COMMAND-PERIODIC_[frequency][accuracy]
-      device_.write command
+      send_ command
       read-command_ = COMMAND-FETCH-DATA_
     else:
       read-command_ = COMMAND-SINGLE-SHOT_[accuracy]
@@ -95,12 +95,17 @@ class Driver:
   read -> float:
     with-timeout --ms=2500:
       while true:
-        device_.write read-command_
+        send_ read-command_
         value := read-and-validate_
         if value:
           return -45.0 + (175 * value).to-float / int.MAX-U16
         sleep --ms=50
     unreachable
+
+  send_ command/ByteArray -> none:
+    device_.write command
+    // The sensor needs 1ms before it accepts another command, or a read.
+    sleep --ms=1
 
   read-and-validate_ -> int?:
     catch:
